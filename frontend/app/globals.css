@@ -1,0 +1,13 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: "Figtree Variable", system-ui, sans-serif; }
+:focus-visible { outline: 2px solid #2B3FD6; outline-offset: 2px; }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 600ms ease-out, transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
