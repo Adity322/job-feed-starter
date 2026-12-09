@@ -6,9 +6,6 @@ export type Job = {
   id: string; title: string; company: string; city: string;
   experience: string; posted_on: string; url: string;
 };
-
-// Set NEXT_PUBLIC_API_URL (e.g. https://your-api.onrender.com) to use the live API.
-// Without it, or if the API is down, the page uses the bundled copy of the feed.
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 const TINTS = [
@@ -25,8 +22,6 @@ function posted(date: string) {
   return "Posted " + new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-
-// Fades and slides a card in when it scrolls into view (once).
 function Reveal({ index, className, children }: { index: number; className: string; children: React.ReactNode }) {
   const ref = useRef<HTMLLIElement>(null);
   const [seen, setSeen] = useState(false);
@@ -77,7 +72,6 @@ export default function JobFeed({ jobs: bundled }: { jobs: Job[] }) {
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [bundled]);
 
-  // Read filters from the URL once, e.g. /?city=Pune&q=analyst
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const c = p.get("city");
@@ -86,7 +80,6 @@ export default function JobFeed({ jobs: bundled }: { jobs: Job[] }) {
     setReady(true);
   }, [cityCounts]);
 
-  // Keep the URL in sync so a filtered view can be shared.
   useEffect(() => {
     if (!ready) return;
     const p = new URLSearchParams();
@@ -96,7 +89,6 @@ export default function JobFeed({ jobs: bundled }: { jobs: Job[] }) {
     window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
   }, [city, q, ready]);
 
-  // Fetch from the API; if it is unreachable, filter the bundled copy instead.
   useEffect(() => {
     if (!ready) return;
     if (!API) { setShown(filterLocal(bundled, city, q)); return; }
