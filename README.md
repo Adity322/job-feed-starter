@@ -4,19 +4,42 @@ A small job feed for freshers. It cleans `data/jobs.json` (325 fictional posts) 
 
 - **Backend (Python, FastAPI):** cleaning and search logic in `jobfeed/feed.py`, HTTP endpoint in `api.py`.
 - **Frontend (Next.js, TypeScript, Tailwind):** city filter, role search, and cards that fade in as you scroll.
+- **Live demo:** https://job-feed-starter-nu.vercel.app
 - **Link between them:** the page calls the API, and falls back to a bundled copy of the feed if the API is down.
 
 ## Project layout
 
 ```
-jobfeed/feed.py        cleaning + search() logic
-api.py                 FastAPI app: GET /jobs
-data/jobs.json         raw data (325 posts)
-tests/                 test_feed.py (original), test_search.py (search + API)
-scripts/export_jobs.py writes the cleaned feed for the frontend
-frontend/              Next.js app
-NOTES.md               what broke, what changed, what was thrown away
-ISSUE.md               the task
+job-feed-starter/
+├── jobfeed/
+│   └── feed.py               cleaning + search() logic
+├── api.py                    FastAPI app: GET /jobs
+├── data/
+│   └── jobs.json             raw data (325 posts)
+├── tests/
+│   ├── test_feed.py          original tests
+│   └── test_search.py        search() and API tests
+├── scripts/
+│   └── export_jobs.py        writes the cleaned feed for the frontend
+├── frontend/                 Next.js app (deploy this folder on Vercel)
+│   ├── app/
+│   │   ├── layout.tsx        page shell, fonts, metadata
+│   │   ├── page.tsx          loads the bundled feed and renders JobFeed
+│   │   └── globals.css       Tailwind + scroll-reveal animation
+│   ├── components/
+│   │   └── JobFeed.tsx       search box, city chips, job cards, API call + fallback
+│   ├── data/
+│   │   └── fresher-feed.json cleaned feed used as the fallback (generated)
+│   ├── .env.example          NEXT_PUBLIC_API_URL
+│   ├── package.json
+│   ├── tailwind.config.ts
+│   ├── tsconfig.json
+│   ├── next.config.mjs
+│   └── postcss.config.mjs
+├── requirements.txt          Python dependencies
+├── pytest.ini                lets pytest import jobfeed
+├── NOTES.md                  what broke, what changed, what was thrown away
+└── ISSUE.md                  the task
 ```
 
 ## Run the backend
