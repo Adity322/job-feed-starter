@@ -3,8 +3,10 @@
 A small job feed for freshers. It cleans `data/jobs.json` (325 fictional posts) into a duplicate-free feed of jobs that accept 0 to 1 years of experience, serves it through an API, and shows it in a mobile-first web page.
 
 - **Backend (Python, FastAPI):** cleaning and search logic in `jobfeed/feed.py`, HTTP endpoint in `api.py`.
-- **Frontend (Next.js, TypeScript, Tailwind):** city filter, role search, and cards that fade in as you scroll.
+- **Frontend (Next.js, TypeScript, Tailwind):** city dropdown, role search, and cards that fade in as you scroll.
 - **Live demo:** https://job-feed-starter-nu.vercel.app
+- **Live API:** https://job-feed-starter-nzhz.onrender.com/docs (free tier, so the first request after a quiet period can take up to a minute)
+- **Video walkthrough:** https://drive.google.com/file/d/1klRvjNl867E7qfG6mnZhEsC3ceZl7eic/view?usp=sharing
 - **Link between them:** the page calls the API, and falls back to a bundled copy of the feed if the API is down.
 
 ## Project layout
@@ -27,7 +29,7 @@ job-feed-starter/
 │   │   ├── page.tsx          loads the bundled feed and renders JobFeed
 │   │   └── globals.css       Tailwind + scroll-reveal animation
 │   ├── components/
-│   │   └── JobFeed.tsx       search box, city chips, job cards, API call + fallback
+│   │   └── JobFeed.tsx       search box, city dropdown, job cards, API call + fallback
 │   ├── data/
 │   │   └── fresher-feed.json cleaned feed used as the fallback (generated)
 │   ├── .env.example          NEXT_PUBLIC_API_URL

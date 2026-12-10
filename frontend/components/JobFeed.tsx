@@ -51,6 +51,92 @@ function Reveal({ index, className, children }: { index: number; className: stri
     </li>
   );
 }
+function CityDropdown({ value, options, onChange }: { value: string; options: [string, number][]; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const wrap = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const selected = Math.max(0, options.findIndex(([n]) => n === value));
+  const label = (n: string) => (n === "All" ? "All cities" : n);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: MouseEvent | TouchEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("touchstart", outside);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("touchstart", outside);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (open) document.getElementById(`city-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active]);
+
+  const choose = (i: number) => { onChange(options[i][0]); setOpen(false); btn.current?.focus(); };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); setActive(selected); setOpen(true); }
+      return;
+    }
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, options.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+    else if (e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape") { e.preventDefault(); setOpen(false); }
+    else if (e.key === "Tab") setOpen(false);
+  };
+
+  return (
+    <div ref={wrap} className="relative sm:w-56">
+      <button
+        ref={btn} type="button" onClick={() => { setActive(selected); setOpen((o) => !o); }} onKeyDown={onKeyDown}
+        aria-haspopup="listbox" aria-expanded={open} aria-controls="city-list" aria-label="Filter by city"
+        className="flex w-full items-center justify-between gap-3 rounded-xl bg-white px-4 py-3.5 text-left text-base font-medium text-ink focus-visible:outline-marigold"
+      >
+        <span className="truncate">
+          {label(options[selected][0])} <span className="font-normal text-ink/50">({options[selected][1]})</span>
+        </span>
+        <svg aria-hidden className={`h-5 w-5 shrink-0 text-ink/60 transition-transform ${open ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {open && (
+        <ul
+          id="city-list" role="listbox" aria-label="Cities" aria-activedescendant={`city-opt-${active}`}
+          className="pop absolute left-0 right-0 top-full z-30 mt-2 max-h-[min(24rem,60vh)] overflow-auto rounded-xl bg-white p-1.5 text-ink shadow-xl ring-1 ring-ink/10"
+        >
+          {options.map(([name, n], i) => {
+            const on = i === selected;
+            return (
+              <li
+                key={name} id={`city-opt-${i}`} role="option" aria-selected={on}
+                onMouseEnter={() => setActive(i)} onClick={() => choose(i)}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[0.95rem] ${
+                  i === active ? "bg-ink/5" : ""
+                } ${on ? "font-semibold" : ""}`}
+              >
+                <span className="flex items-center gap-2">
+                  <svg aria-hidden className={`h-4 w-4 text-ultra ${on ? "" : "invisible"}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12 5 5 9-10" />
+                  </svg>
+                  {label(name)}
+                </span>
+                <span className="text-sm font-normal text-ink/50">{n}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function filterLocal(jobs: Job[], city: string, q: string) {
   const n = q.trim().toLowerCase();
@@ -131,32 +217,19 @@ export default function JobFeed({ jobs: bundled }: { jobs: Job[] }) {
             {bundled.length} openings for 0 to 1 years, cleaned of duplicates and sorted newest first.
           </p>
 
-          <div className="relative mt-6">
-            <svg aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search" value={q} onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by role" aria-label="Search by role"
-              className="w-full rounded-xl border-0 bg-white py-3.5 pl-12 pr-4 text-base text-ink placeholder:text-ink/45 focus-visible:outline-marigold"
-            />
-          </div>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <svg aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="search" value={q} onChange={(e) => setQ(e.target.value)}
+                placeholder="Search by role" aria-label="Search by role"
+                className="w-full rounded-xl border-0 bg-white py-3.5 pl-12 pr-4 text-base text-ink placeholder:text-ink/45 focus-visible:outline-marigold"
+              />
+            </div>
 
-          <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter by city">
-            {[["All", bundled.length] as const, ...cityCounts].map(([name, n]) => {
-              const on = city === name;
-              return (
-                <button
-                  key={name} onClick={() => setCity(name)} aria-pressed={on}
-                  className={`flex shrink-0 items-baseline gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    on ? "bg-marigold text-ink" : "bg-paper/10 text-paper hover:bg-paper/20"
-                  }`}
-                >
-                  {name}
-                  <span className={`text-xs font-medium ${on ? "text-ink/70" : "text-paper/55"}`}>{n}</span>
-                </button>
-              );
-            })}
+            <CityDropdown value={city} onChange={setCity} options={[["All", bundled.length], ...cityCounts]} />
           </div>
         </div>
       </header>
